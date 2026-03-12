@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aprende If/Else</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;family=Fira+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Nunito', sans-serif; }
+    .code-font { font-family: 'Fira Code', monospace; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.6); }
+    }
+    
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes celebrate {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    
+    .float-animation { animation: float 3s ease-in-out infinite; }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .slide-in { animation: slide-in 0.5s ease-out forwards; }
+    .celebrate { animation: celebrate 0.5s ease-in-out; }
+    
+    .code-block {
+      background: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%);
+      border-left: 4px solid #6366f1;
+    }
+    
+    .option-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .option-btn:hover {
+      transform: translateY(-3px);
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6, #a855f7);
+      background-size: 200% 100%;
+      animation: gradient-shift 2s ease infinite;
+    }
+    
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);"><!-- Pantalla de inicio -->
+   <div id="start-screen" class="min-h-full flex flex-col items-center justify-center p-6">
+    <div class="text-center max-w-2xl">
+     <div class="text-8xl mb-6 float-animation">
+      🤖
+     </div>
+     <h1 id="main-title" class="text-5xl font-extrabold text-white mb-4">Aprende If/Else</h1>
+     <p id="welcome-text" class="text-xl text-indigo-200 mb-8">¡Domina las decisiones en programación!</p>
+     <div class="code-block rounded-xl p-6 mb-8 text-left">
+      <pre class="code-font text-sm text-gray-300"><span class="text-pink-400">if</span> (<span class="text-green-400">estásListo</span>) {
+  <span class="text-yellow-400">comenzarAventura</span>();
+} <span class="text-pink-400">else</span> {
+  <span class="text-yellow-400">leerInstrucciones</span>();
+}</pre>
+     </div><button onclick="startGame()" class="pulse-glow bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xl px-12 py-4 rounded-full hover:from-indigo-500 hover:to-purple-500 transition-all"> 🚀 ¡Comenzar! </button>
+     <div class="mt-8 grid grid-cols-3 gap-4 text-center">
+      <div class="bg-white/10 rounded-xl p-4">
+       <div class="text-3xl mb-2">
+        🎯
+       </div>
+       <p class="text-indigo-200 text-sm">5 Niveles</p>
+      </div>
+      <div class="bg-white/10 rounded-xl p-4">
+       <div class="text-3xl mb-2">
+        ⭐
+       </div>
+       <p class="text-indigo-200 text-sm">Gana puntos</p>
+      </div>
+      <div class="bg-white/10 rounded-xl p-4">
+       <div class="text-3xl mb-2">
+        🏆
+       </div>
+       <p class="text-indigo-200 text-sm">Sé el mejor</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Pantalla de juego -->
+   <div id="game-screen" class="min-h-full flex flex-col p-6 hidden"><!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+     <div class="flex items-center gap-4"><span class="text-3xl">🎮</span>
+      <div>
+       <p class="text-indigo-300 text-sm">Nivel</p>
+       <p id="level-display" class="text-white font-bold text-xl">1 / 5</p>
+      </div>
+     </div>
+     <div class="flex items-center gap-4">
+      <div class="text-right">
+       <p class="text-indigo-300 text-sm">Puntos</p>
+       <p id="score-display" class="text-yellow-400 font-bold text-xl">0</p>
+      </div><span class="text-3xl">⭐</span>
+     </div>
+    </div><!-- Barra de progreso -->
+    <div class="w-full bg-white/10 rounded-full h-3 mb-8">
+     <div id="progress-bar" class="progress-bar h-3 rounded-full transition-all duration-500" style="width: 20%"></div>
+    </div><!-- Contenido del nivel -->
+    <div class="flex-1 flex flex-col items-center justify-center">
+     <div id="level-content" class="w-full max-w-3xl slide-in"><!-- Contenido dinámico -->
+     </div>
+    </div>
+   </div><!-- Pantalla de resultado -->
+   <div id="result-screen" class="min-h-full flex flex-col items-center justify-center p-6 hidden">
+    <div id="result-content" class="text-center max-w-xl"><!-- Contenido dinámico -->
+    </div>
+   </div><!-- Pantalla final -->
+   <div id="final-screen" class="min-h-full flex flex-col items-center justify-center p-6 hidden">
+    <div class="text-center max-w-xl">
+     <div class="text-9xl mb-6 celebrate">
+      🏆
+     </div>
+     <h2 class="text-4xl font-extrabold text-white mb-4">¡Felicidades!</h2>
+     <p class="text-xl text-indigo-200 mb-6">Has completado todos los niveles</p>
+     <div class="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-2xl p-8 mb-8">
+      <p class="text-indigo-300 mb-2">Puntuación Final</p>
+      <p id="final-score" class="text-6xl font-extrabold text-yellow-400">0</p>
+     </div>
+     <div id="final-message" class="text-lg text-indigo-200 mb-8"></div><button onclick="resetGame()" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xl px-12 py-4 rounded-full hover:from-indigo-500 hover:to-purple-500 transition-all"> 🔄 Jugar de nuevo </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Configuración
+    const defaultConfig = {
+      game_title: "Aprende If/Else",
+      welcome_message: "¡Domina las decisiones en programación!",
+      primary_color: "#6366f1",
+      secondary_color: "#1e1e2e",
+      text_color: "#ffffff",
+      accent_color: "#a855f7",
+      highlight_color: "#facc15",
+      font_family: "Nunito",
+      font_size: 16
+    };
+
+    // Estado del juego
+    let currentLevel = 0;
+    let score = 0;
+    let levels = [
+      {
+        title: "🌡️ El Termómetro",
+        description: "Un programa necesita decidir si hace frío o calor. La temperatura es de <strong class='text-yellow-400'>25°C</strong>.",
+        code: `temperatura = 25
+
+if (temperatura > 20) {
+  mensaje = "☀️ Hace calor"
+} else {
+  mensaje = "❄️ Hace frío"
+}`,
+        question: "¿Cuál será el mensaje?",
+        options: [
+          { text: "☀️ Hace calor", correct: true },
+          { text: "❄️ Hace frío", correct: false },
+          { text: "🌡️ Temperatura normal", correct: false }
+        ],
+        explanation: "Como 25 es <strong>mayor que</strong> 20, la condición es <span class='text-green-400'>verdadera</span> y se ejecuta el primer bloque."
+      },
+      {
+        title: "🎂 La Fiesta de Cumpleaños",
+        description: "Queremos saber si alguien puede entrar a una fiesta para mayores de 18 años. La persona tiene <strong class='text-yellow-400'>16 años</strong>.",
+        code: `edad = 16
+
+if (edad >= 18) {
+  acceso = "✅ Puede entrar"
+} else {
+  acceso = "🚫 No puede entrar"
+}`,
+        question: "¿Qué mostrará el programa?",
+        options: [
+          { text: "✅ Puede entrar", correct: false },
+          { text: "🚫 No puede entrar", correct: true },
+          { text: "⏳ Debe esperar", correct: false }
+        ],
+        explanation: "16 <strong>NO es mayor o igual</strong> a 18, así que la condición es <span class='text-red-400'>falsa</span> y se ejecuta el bloque <span class='text-pink-400'>else</span>."
+      },
+      {
+        title: "🎮 El Videojuego",
+        description: "En un videojuego, si el jugador tiene <strong class='text-yellow-400'>0 vidas</strong>, el juego termina.",
+        code: `vidas = 0
+
+if (vidas > 0) {
+  estado = "🎮 Sigue jugando"
+} else {
+  estado = "💀 Game Over"
+}`,
+        question: "¿Cuál es el estado del juego?",
+        options: [
+          { text: "🎮 Sigue jugando", correct: false },
+          { text: "💀 Game Over", correct: true },
+          { text: "🔄 Reiniciar", correct: false }
+        ],
+        explanation: "0 <strong>NO es mayor que</strong> 0, entonces la condición es <span class='text-red-400'>falsa</span>. Se ejecuta el <span class='text-pink-400'>else</span>: Game Over."
+      },
+      {
+        title: "💰 La Tienda Online",
+        description: "Una tienda ofrece envío gratis si compras más de $100. Tu compra es de <strong class='text-yellow-400'>$150</strong>.",
+        code: `compra = 150
+
+if (compra > 100) {
+  envio = "🚚 ¡Envío GRATIS!"
+} else {
+  envio = "📦 Envío: $10"
+}`,
+        question: "¿Cuánto pagarás de envío?",
+        options: [
+          { text: "🚚 ¡Envío GRATIS!", correct: true },
+          { text: "📦 Envío: $10", correct: false },
+          { text: "📦 Envío: $15", correct: false }
+        ],
+        explanation: "150 es <strong>mayor que</strong> 100, la condición es <span class='text-green-400'>verdadera</span>. ¡Tienes envío gratis!"
+      },
+      {
+        title: "🔐 El Sistema de Contraseña",
+        description: "Un sistema verifica si la contraseña es correcta. La contraseña guardada es <strong class='text-yellow-400'>'secreto123'</strong> y el usuario escribió <strong class='text-yellow-400'>'secreto123'</strong>.",
+        code: `passwordCorrecta = "secreto123"
+passwordIngresada = "secreto123"
+
+if (passwordIngresada == passwordCorrecta) {
+  acceso = "🔓 Acceso permitido"
+} else {
+  acceso = "🔒 Acceso denegado"
+}`,
+        question: "¿Qué mostrará el sistema?",
+        options: [
+          { text: "🔓 Acceso permitido", correct: true },
+          { text: "🔒 Acceso denegado", correct: false },
+          { text: "⚠️ Error de sistema", correct: false }
+        ],
+        explanation: "Las contraseñas son <strong>iguales</strong>, la condición es <span class='text-green-400'>verdadera</span>. ¡Acceso permitido!"
+      }
+    ];
+
+    // Inicializar SDK
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        const titleEl = document.getElementById('main-title');
+        const welcomeEl = document.getElementById('welcome-text');
+        
+        if (titleEl) titleEl.textContent = config.game_title || defaultConfig.game_title;
+        if (welcomeEl) welcomeEl.textContent = config.welcome_message || defaultConfig.welcome_message;
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => window.elementSdk.setConfig({ primary_color: value })
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (value) => window.elementSdk.setConfig({ secondary_color: value })
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => window.elementSdk.setConfig({ text_color: value })
+          },
+          {
+            get: () => config.accent_color || defaultConfig.accent_color,
+            set: (value) => window.elementSdk.setConfig({ accent_color: value })
+          },
+          {
+            get: () => config.highlight_color || defaultConfig.highlight_color,
+            set: (value) => window.elementSdk.setConfig({ highlight_color: value })
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => window.elementSdk.setConfig({ font_family: value })
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => window.elementSdk.setConfig({ font_size: value })
+        }
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ["game_title", config.game_title || defaultConfig.game_title],
+        ["welcome_message", config.welcome_message || defaultConfig.welcome_message]
+      ])
+    });
+
+    function startGame() {
+      currentLevel = 0;
+      score = 0;
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      showLevel();
+    }
+
+    function showLevel() {
+      const level = levels[currentLevel];
+      const content = document.getElementById('level-content');
+      const progressBar = document.getElementById('progress-bar');
+      
+      document.getElementById('level-display').textContent = `${currentLevel + 1} / ${levels.length}`;
+      document.getElementById('score-display').textContent = score;
+      progressBar.style.width = `${((currentLevel + 1) / levels.length) * 100}%`;
+      
+      content.innerHTML = `
+        <div class="text-center mb-6">
+          <h2 class="text-3xl font-bold text-white mb-2">${level.title}</h2>
+          <p class="text-indigo-200">${level.description}</p>
+        </div>
+        
+        <div class="code-block rounded-xl p-6 mb-6">
+          <pre class="code-font text-sm text-gray-300 whitespace-pre-wrap">${highlightCode(level.code)}</pre>
+        </div>
+        
+        <div class="bg-white/5 rounded-xl p-6 mb-6">
+          <p class="text-xl text-white font-semibold text-center mb-6">🤔 ${level.question}</p>
+          <div class="grid gap-3">
+            ${level.options.map((opt, i) => `
+              <button onclick="checkAnswer(${i})" class="option-btn bg-gradient-to-r from-indigo-600/50 to-purple-600/50 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold py-4 px-6 rounded-xl text-left border border-white/10">
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      
+      content.classList.remove('slide-in');
+      void content.offsetWidth;
+      content.classList.add('slide-in');
+    }
+
+    function highlightCode(code) {
+      return code
+        .replace(/(if|else)/g, '<span class="text-pink-400">$1</span>')
+        .replace(/(".*?")/g, '<span class="text-green-400">$1</span>')
+        .replace(/(\d+)/g, '<span class="text-orange-400">$1</span>')
+        .replace(/(==|>=|>|<|<=|!=)/g, '<span class="text-cyan-400">$1</span>');
+    }
+
+    function checkAnswer(optionIndex) {
+      const level = levels[currentLevel];
+      const isCorrect = level.options[optionIndex].correct;
+      
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      
+      const resultContent = document.getElementById('result-content');
+      
+      if (isCorrect) {
+        score += 100;
+        resultContent.innerHTML = `
+          <div class="text-8xl mb-6 celebrate">🎉</div>
+          <h2 class="text-4xl font-extrabold text-green-400 mb-4">¡Correcto!</h2>
+          <p class="text-xl text-indigo-200 mb-6">+100 puntos</p>
+          <div class="bg-white/10 rounded-xl p-6 mb-8 text-left">
+            <p class="text-indigo-300 mb-2">💡 Explicación:</p>
+            <p class="text-white">${level.explanation}</p>
+          </div>
+          <button onclick="nextLevel()" class="bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold text-xl px-12 py-4 rounded-full hover:from-green-400 hover:to-emerald-400 transition-all">
+            ${currentLevel < levels.length - 1 ? '➡️ Siguiente nivel' : '🏆 Ver resultados'}
+          </button>
+        `;
+      } else {
+        resultContent.innerHTML = `
+          <div class="text-8xl mb-6">😅</div>
+          <h2 class="text-4xl font-extrabold text-red-400 mb-4">¡Casi!</h2>
+          <p class="text-xl text-indigo-200 mb-6">No te preocupes, ¡sigue intentando!</p>
+          <div class="bg-white/10 rounded-xl p-6 mb-8 text-left">
+            <p class="text-indigo-300 mb-2">💡 Explicación:</p>
+            <p class="text-white">${level.explanation}</p>
+          </div>
+          <button onclick="retryLevel()" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xl px-12 py-4 rounded-full hover:from-indigo-500 hover:to-purple-500 transition-all">
+            🔄 Intentar de nuevo
+          </button>
+        `;
+      }
+    }
+
+    function nextLevel() {
+      currentLevel++;
+      document.getElementById('result-screen').classList.add('hidden');
+      
+      if (currentLevel >= levels.length) {
+        showFinalScreen();
+      } else {
+        document.getElementById('game-screen').classList.remove('hidden');
+        showLevel();
+      }
+    }
+
+    function retryLevel() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      showLevel();
+    }
+
+    function showFinalScreen() {
+      document.getElementById('final-screen').classList.remove('hidden');
+      document.getElementById('final-score').textContent = score;
+      
+      const finalMessage = document.getElementById('final-message');
+      const percentage = (score / (levels.length * 100)) * 100;
+      
+      if (percentage === 100) {
+        finalMessage.innerHTML = "🌟 <strong>¡PERFECTO!</strong> Eres un maestro de las decisiones en programación.";
+      } else if (percentage >= 60) {
+        finalMessage.innerHTML = "👏 <strong>¡Muy bien!</strong> Ya entiendes cómo funcionan las decisiones if/else.";
+      } else {
+        finalMessage.innerHTML = "💪 <strong>¡Buen intento!</strong> Practica más para dominar el if/else.";
+      }
+    }
+
+    function resetGame() {
+      document.getElementById('final-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+      currentLevel = 0;
+      score = 0;
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9db5744ff0c86339',t:'MTc3MzM0NjM1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
